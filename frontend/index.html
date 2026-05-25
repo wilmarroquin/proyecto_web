@@ -110,6 +110,7 @@ function guardar(e) {
     })
     .then(() => {
         alert("Guardado correctamente");
+        document.querySelector("form").reset();
         cargar();
     });
 }
@@ -136,14 +137,34 @@ function editar(id, nombre, descripcion, categoria, lat, lng){
     document.querySelector("form").onsubmit = function(e){
         e.preventDefault();
 
-        fetch('/api/puntos/'+id, {
+        let nombreActualizado = document.getElementById('nombre').value;
+        let descripcionActualizada = document.getElementById('descripcion').value;
+        let categoriaActualizada = document.getElementById('categoria').value;
+        let latActualizada = document.getElementById('lat').value;
+        let lngActualizada = document.getElementById('lng').value;
+
+        if(!nombreActualizado || !latActualizada || !lngActualizada){
+            alert("Campos obligatorios");
+            return;
+        }
+
+        fetch('/api/puntos/' + id, {
             method:'PUT',
             headers:{'Content-Type':'application/json'},
-            body: JSON.stringify({ nombre, descripcion, categoria, lat, lng })
+            body: JSON.stringify({
+                nombre: nombreActualizado,
+                descripcion: descripcionActualizada,
+                categoria: categoriaActualizada,
+                lat: latActualizada,
+                lng: lngActualizada
+            })
         })
-        .then(()=>{
-            alert("Actualizado");
-            location.reload();
+        .then(() => {
+            alert("Actualizado correctamente");
+            document.querySelector("form button").innerText = "Guardar";
+            document.querySelector("form").onsubmit = guardar;
+            document.querySelector("form").reset();
+            cargar();
         });
     }
 }
